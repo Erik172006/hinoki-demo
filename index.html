@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hinoki Izakaya &amp; Sake Bar</title>
+<meta name="description" content="Yakitori, sashimi and sake. A neighbourhood izakaya. Reserve a table online.">
+<meta name="theme-color" content="#17140f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="ann" class="ann" hidden><span id="annText"></span><button type="button" id="annX" aria-label="Close">&times;</button></div>
+
+<aside class="rail" aria-label="Site">
+  <a class="seal-logo" href="#top" aria-label="Home"><span>檜</span></a>
+  <a class="vname" href="#top" id="railName">Hinoki</a>
+  <nav class="idx" id="idx" aria-label="Sections"></nav>
+  <a class="rail-res" href="#reserve"><span>Reserve</span></a>
+</aside>
+<header class="mbar"><a class="mname" href="#top" id="mName">Hinoki</a><a class="btn red sm" href="#reserve">Reserve</a></header>
+<nav class="tabbar" id="tabbar" aria-label="Sections"></nav>
+<div class="prog" id="prog" aria-hidden="true"><i></i></div>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="hero-txt">
+      <p class="hero-k" id="heroK"></p>
+      <h1 id="heroH"></h1>
+      <p class="hero-p" id="heroP"></p>
+      <div class="hero-cta" id="heroCta"></div>
+      <div class="ticks" id="ticks" role="tablist" aria-label="Slides"></div>
+    </div>
+    <div class="hero-img" id="heroImg">
+      <div class="layers" id="layers"></div>
+      <a class="hanko" href="#reserve" aria-label="Reserve a table">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+          <circle cx="100" cy="100" r="98" fill="#c4301c"/>
+          <g class="spin"><text fill="#f1ebde" font-size="15"><textPath href="#ring" textLength="486" lengthAdjust="spacing">RESERVE A TABLE · RESERVE A TABLE · </textPath></text></g>
+          <text x="100" y="118" text-anchor="middle" fill="#f1ebde" font-size="54" font-family="Shippori Mincho, serif">予約</text></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="sec menu" id="menu" aria-label="Menu"><div class="menu-in">
+    <header class="sec-head light"><h2>Menu</h2><p id="menuIntro"></p></header>
+    <div class="chips" id="chips" role="group" aria-label="Filter dishes"></div>
+    <div class="menu-grid"><nav class="cats" id="cats" aria-label="Menu categories"></nav><div id="board"></div></div>
+    <p class="fine light" id="menuNotes"></p>
+  </div></section>
+
+  <section class="sec story" id="story" aria-label="Our story"><div class="story-in">
+    <div class="story-h"><span class="kanji" aria-hidden="true">檜</span><h2 id="aboutH"></h2></div>
+    <div class="story-b"><div id="aboutT"></div><ul class="know" id="know"></ul></div>
+  </div>
+  <div class="crew" id="crewWrap"><header class="sec-head"><h3>At the counter</h3><div class="arrows"><button type="button" id="crewPrev" aria-label="Previous">&larr;</button><button type="button" id="crewNext" aria-label="Next">&rarr;</button></div></header><div class="crew-row" id="crew" tabindex="0"></div></div></section>
+
+  <section class="sec events" id="events" aria-label="Events"><div class="ev-in">
+    <header class="sec-head light"><h2>Nights at Hinoki</h2><div class="arrows"><button type="button" id="evPrev" aria-label="Previous">&larr;</button><button type="button" id="evNext" aria-label="Next">&rarr;</button></div></header>
+    <div class="tickets" id="tickets" tabindex="0"></div>
+  </div></section>
+
+  <section class="sec gal" id="gallery" aria-label="Gallery"><header class="sec-head pad"><h2>Gallery</h2><p>Tap a photo to see it larger.</p></header><div class="strip" id="strip"></div></section>
+
+  <section class="sec rev" id="reviews" aria-label="Reviews"><div class="rev-in"><div class="quote" id="quote" aria-live="polite"></div><div class="rdots" id="rdots"></div><p class="score" id="score"></p></div></section>
+
+  <section class="sec reserve" id="reserve" aria-label="Reserve a table"><div class="res-in">
+    <header class="sec-head light"><h2>Reserve a table</h2><p id="resNote"></p></header>
+    <div id="resBox"></div>
+  </div></section>
+
+  <section class="sec visit" id="visit" aria-label="Visit"><div class="visit-in">
+    <div class="v-info"><h2>Find us</h2><dl id="vdl"></dl>
+      <form class="news" id="newsForm" novalidate><label for="nEmail">Occasional news: new sakes, special nights</label><div class="nrow"><input id="nEmail" type="email" placeholder="you@example.com" autocomplete="email" required><button class="btn dark" type="submit">Join</button></div><p class="form-msg" id="nMsg" role="status"></p></form>
+    </div>
+    <div class="v-map" id="vmap"></div>
+  </div></section>
+</main>
+
+<footer class="foot"><span id="fName"></span><span id="fLinks"></span><span>© <span id="yr"></span></span></footer>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Photo"><button type="button" class="lb-x" id="lbX" aria-label="Close">&times;</button><button type="button" class="lb-n prev" id="lbP" aria-label="Previous">&larr;</button><figure><img id="lbI" alt=""><figcaption id="lbC"></figcaption></figure><button type="button" class="lb-n next" id="lbN" aria-label="Next">&rarr;</button></div>
+<div class="peek" id="peek" aria-hidden="true"><img alt=""></div>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
