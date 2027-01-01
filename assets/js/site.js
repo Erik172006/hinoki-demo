@@ -307,7 +307,7 @@
     $("#cp").onclick = async (e) => { const b = e.target; try { await navigator.clipboard.writeText(S.address); b.textContent = "Copied"; } catch (x) { b.textContent = "Select and copy"; } setTimeout(() => (b.textContent = "Copy"), 1800); };
     $("#vmap").innerHTML = `<iframe title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=${encodeURIComponent(S.name + ", " + S.address)}&z=15&output=embed"></iframe>`;
     $("#fName").textContent = S.name;
-    $("#fLinks").innerHTML = soc.map(([l, u]) => `<a target="_blank" rel="noopener" href="${esc(safe(u))}">${l}</a>`).join("");
+    $("#fLinks").innerHTML = soc.map(([l, u]) => `<a target="_blank" rel="noopener" href="${esc(safe(u))}">${l}</a>`).join("") + `<a class="staff" href="${esc(safe(S.admin_url) || "https://erik172006.github.io/restaurant-website-demo/admin/")}">Staff login</a>`;
     $("#yr").textContent = new Date().getFullYear();
     const f = $("#newsForm"), m = $("#nMsg");
     f.addEventListener("submit", async (e) => {
@@ -330,7 +330,7 @@
     DATA = await load(); S = DATA.settings;
     document.title = S.name + (S.tagline ? " | " + S.tagline : "");
     const md = $('meta[name="description"]'); if (md && S.intro) md.content = S.intro;
-    $("#railName").textContent = S.short_name || S.name; $("#mName").textContent = S.short_name || S.name;
+    $("#railName").textContent = S.short_name || S.name;
     announce(); hero(); menu(); story(); events(); gallery(); reviews(); reserve(); visit(); nav();
   })();
 })();
