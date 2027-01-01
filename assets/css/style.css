@@ -346,3 +346,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
 
 .foot .staff{opacity:.8}
 .foot .staff:hover{opacity:1}
+
+/* Mobile comfort: touch-size targets, no iOS input zoom */
+@media (max-width: 760px) {
+  .ann button { width: 44px; height: 44px; right: 2px; top: 0; display: grid; place-items: center; }
+  .rdots button { box-sizing: content-box; border-block: 12px solid transparent; background-clip: padding-box; }
+  .ticks button { min-height: 40px; }
+  input, select, textarea { font-size: 16px; }
+}
