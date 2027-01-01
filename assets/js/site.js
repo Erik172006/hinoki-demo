@@ -135,32 +135,41 @@
     const tagSet = []; DATA.items.forEach((i) => (i.tags || []).forEach((t) => { if (t && !tagSet.includes(t)) tagSet.push(t); }));
     tagSet.sort((a, b) => (b === "signature") - (a === "signature"));
     let active = "";
-    $("#chips").innerHTML = tagSet.length ? `<button class="chip" type="button" aria-pressed="true" data-t="">All</button>` + tagSet.map((t) => `<button class="chip" type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("") : "";
+    const TAGC = { signature: "#ee5a3f", vegetarian: "#9cc57a", vegan: "#7fc49a", "gluten-free": "#e3bb5c", spicy: "#f08f45", seafood: "#6fb7d1", sake: "#c7a6e0" };
+    const PAL = ["#6fb7d1", "#c7a6e0", "#e39aa8", "#8fd0c0", "#d6c16a"];
+    const tagColor = (t) => TAGC[String(t).toLowerCase()] || PAL[[...String(t)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+    $("#chips").innerHTML = tagSet.length ? `<button class="chip" type="button" aria-pressed="true" data-t="">All</button>` + tagSet.map((t) => `<button class="chip" type="button" aria-pressed="false" data-t="${esc(t)}" style="--tc:${tagColor(t)}">${esc(t)}</button>`).join("") : "";
     $("#cats").innerHTML = cats.map((c) => `<a href="#c${c.id}" data-c="c${c.id}">${esc(c.name)}</a>`).join("");
     $("#board").innerHTML = cats.map((c) => `<section class="mcat" id="c${c.id}"><h3>${esc(c.name)}</h3>${c.description ? `<p>${esc(c.description)}</p>` : ""}${DATA.items.filter((i) => i.category_id === c.id).map((i) => {
       const tg = (i.tags || []).filter(Boolean);
-      return `<article class="dish${i.image_url ? " img" : ""}${i.available === false ? " out" : ""}" data-tags="${esc(tg.join("|"))}" data-img="${esc(i.image_url || "")}"><h4><span>${esc(i.name)}${i.available === false ? '<em class="sold">Sold out</em>' : ""}</span><b></b><span class="pr">${money(i.price)}</span></h4>${i.description ? `<p>${esc(i.description)}</p>` : ""}${tg.length ? `<div class="tg">${tg.map((t) => `<i${t === "signature" ? ' class="sig"' : ""}>${esc(t)}</i>`).join("")}</div>` : ""}</article>`;
+      return `<article class="dish${i.image_url ? " img" : ""}${i.available === false ? " out" : ""}" data-tags="${esc(tg.join("|"))}" data-img="${esc(i.image_url || "")}">${i.image_url ? `<img class="plate" src="${esc(i.image_url)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<h4><span>${esc(i.name)}${i.available === false ? '<em class="sold">Sold out</em>' : ""}</span><b></b><span class="pr">${money(i.price)}</span></h4>${i.description ? `<p>${esc(i.description)}</p>` : ""}${tg.length ? `<div class="tg">${tg.map((t) => `<i style="--tc:${tagColor(t)}">${esc(t)}</i>`).join("")}</div>` : ""}</article>`;
     }).join("")}</section>`).join("") || `<p class="empty-msg">The menu is being updated. Please check back soon.</p>`;
+    $("#chips").insertAdjacentHTML("afterend", '<p class="fsum" id="fsum" hidden aria-live="polite"></p>');
+    const fsum = $("#fsum"), board0 = $("#board");
+    function applyFilter() {
+      const on = !!active, col = on ? tagColor(active) : "";
+      board0.classList.toggle("filtering", on); board0.style.setProperty("--tc", col || "transparent");
+      let n = 0;
+      $$(".dish").forEach((d) => {
+        const hit = !on || d.dataset.tags.split("|").includes(active);
+        d.hidden = !hit; d.classList.toggle("hit", on && hit);
+        if (on && hit) { n++; d.style.animationDelay = Math.min(n, 12) * 0.04 + "s"; }
+      });
+      $$(".mcat").forEach((m) => { const show = !on || $$(".dish:not([hidden])", m).length > 0; m.hidden = !show; const a = $(`.cats a[data-c="${m.id}"]`); if (a) a.hidden = !show; });
+      fsum.hidden = !on;
+      if (on) { fsum.style.setProperty("--tc", col); fsum.innerHTML = `<b>${n}</b> ${n === 1 ? "dish" : "dishes"} tagged <em>${esc(active)}</em> <button type="button" class="fclear">Show everything</button>`; }
+    }
     $("#chips").addEventListener("click", (e) => {
       const b = e.target.closest(".chip"); if (!b) return; active = b.dataset.t;
       $$(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
-      $$(".dish").forEach((d) => d.classList.toggle("dim", !!active && !d.dataset.tags.split("|").includes(active)));
+      applyFilter();
     });
+    fsum.addEventListener("click", (e) => { if (!e.target.closest(".fclear")) return; active = ""; $$(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.t === "")); applyFilter(); });
     const io = new IntersectionObserver((es) => es.forEach((en) => {
       if (!en.isIntersecting) return; const a = $(`.cats a[data-c="${en.target.id}"]`); $$(".cats a").forEach((x) => x.classList.toggle("on", x === a));
       const row = $("#cats"); if (a && row.scrollWidth > row.clientWidth) row.scrollLeft = a.offsetLeft - 20;
     }), { rootMargin: "-25% 0px -65% 0px" });
     $$(".mcat").forEach((s) => io.observe(s));
-    /* the photo that follows the pointer */
-    if (matchMedia("(hover:hover)").matches && !REDUCED) {
-      const peek = $("#peek"), pim = $("img", peek); let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
-      const loop = () => { x += (tx - x) * 0.18; y += (ty - y) * 0.18; peek.style.transform = `translate3d(${x}px,${y}px,0) rotate(${(tx - x) * 0.05}deg)`; raf = peek.classList.contains("on") || Math.abs(tx - x) > 0.5 ? requestAnimationFrame(loop) : 0; };
-      const board = $("#board");
-      board.addEventListener("mousemove", (e) => { tx = e.clientX + 26; ty = e.clientY - 140; if (!raf) raf = requestAnimationFrame(loop); });
-      board.addEventListener("mouseover", (e) => { const d = e.target.closest(".dish.img"); if (!d) return; pim.src = d.dataset.img; peek.classList.add("on"); });
-      board.addEventListener("mouseout", (e) => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".dish.img")) peek.classList.remove("on"); });
-      pim.addEventListener("error", () => peek.classList.remove("on"));
-    }
   }
 
   /* ---------------- story, crew ---------------- */
