@@ -114,7 +114,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
 .mcat{margin-bottom:56px;scroll-margin-top:92px}
 .mcat h3{font-size:2.1rem;margin-bottom:4px}
 .mcat>p{color:var(--mute-d);margin-bottom:18px}
-.dish{position:relative;display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:14px 12px;margin:0 -12px;border-top:1px solid var(--line-d);border-left:3px solid transparent;transition:background .3s,border-color .3s,padding .3s}
+.dish{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 12px;margin:0 -12px;border-top:1px solid var(--line-d);border-left:3px solid transparent;transition:background .3s,border-color .3s,padding .3s}
 .dish[hidden]{display:none}
 .dish:hover{background:rgba(241,235,222,.06);padding-left:22px}
 .dish:hover h4>span:first-child{color:#f3d9a4}
@@ -146,7 +146,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
 .kanji{position:absolute;left:-10px;top:-60px;font-family:var(--serif);font-size:15rem;line-height:1;color:var(--shu);opacity:.12;pointer-events:none}
 .story-h h2{position:relative;font-size:clamp(2rem,4vw,3.3rem)}
 .story-b p{margin-bottom:1em;max-width:58ch;font-size:1.06rem}
-.know{list-style:none;padding:0;margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;border-top:1px solid var(--line);padding-top:20px}
+.know{list-style:none;padding:0;margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) 1fr;gap:8px 24px;border-top:1px solid var(--line);padding-top:20px}
 .know li{padding-left:22px;position:relative;font-size:.95rem}
 .know li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--shu)}
 .crew{margin-top:clamp(48px,7vw,90px)}
@@ -246,7 +246,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
 .field input,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line-d);padding:9px 0;color:var(--paper);border-radius:0;font-size:1rem}
 .field input:focus,.field textarea:focus{outline:0;border-color:var(--shu)}
 .field input.invalid{border-color:var(--shu)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 1fr;gap:18px}
 .wnav{display:flex;gap:12px;margin-top:26px}
 .wnav .btn{color:var(--paper)}
 .wnav .btn.red{color:#fff}
@@ -310,22 +310,22 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);border-top:1px solid var(--line-d)}
   .tabbar a{flex:1;text-align:center;padding:13px 2px;color:var(--mute-d);text-decoration:none;font-size:.8rem;border-top:2px solid transparent}
   .tabbar a.on{color:var(--paper);border-color:var(--shu)}
-  .hero{grid-template-columns:1fr;min-height:0}
+  .hero{grid-template-columns:minmax(0,1fr);min-height:0}
   .hero-img{order:-1;min-height:56vw}
   .hanko{left:auto;right:16px;bottom:-40px;width:104px;height:104px}
   .hero-txt{padding:48px 20px 40px}
-  .menu-grid{grid-template-columns:1fr}
+  .menu-grid{grid-template-columns:minmax(0,1fr)}
   .cats{position:sticky;top:58px;z-index:5;flex-direction:row;overflow-x:auto;border-left:0;background:var(--ink);padding:8px 0;margin:0 -4px;border-bottom:1px solid var(--line-d)}
   .cats a{white-space:nowrap;padding:6px 14px}
   .cats a::before{left:0;right:0;top:auto;bottom:-8px;height:2px;width:auto;transform:scaleX(0)}
   .cats a.on::before{transform:scaleX(1)}
-  .story-in,.visit-in,.wiz{grid-template-columns:1fr}
+  .story-in,.visit-in,.wiz{grid-template-columns:minmax(0,1fr)}
   .kanji{font-size:9rem;top:-30px}
   .ticket-sum{position:static}
 }
 @media(max-width:560px){
-  .know{grid-template-columns:1fr}
-  .g2{grid-template-columns:1fr}
+  .know{grid-template-columns:minmax(0,1fr)}
+  .g2{grid-template-columns:minmax(0,1fr)}
   .steps button{font-size:0}
   .steps button b{font-size:1.2rem;margin:0}
   .steps button.on{font-size:.9rem}
@@ -397,3 +397,6 @@ img,video,svg{max-width:100%}
   .days{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:1000px){[id]{scroll-margin-top:64px}}
+/* forms never widen their column */
+input,select,textarea{max-width:100%;min-width:0}
+.nrow input{width:100%}
