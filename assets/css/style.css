@@ -402,21 +402,26 @@ input,select,textarea{max-width:100%;min-width:0}
 .nrow input{width:100%}
 [id]{scroll-margin-top:72px}
 
-/* guest review form */
-.rform{max-width:560px;margin:44px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:28px}
-.rform h3{font-family:inherit;font-size:1.25rem;margin:0 0 14px;text-align:center}
-.stars{border:0;margin:0 0 14px;padding:0;display:flex;flex-direction:row-reverse;justify-content:center;gap:2px}
+/* guest review form: a quiet link, the form opens only when asked */
+.rbar{margin-top:26px}
+.rlink{background:none;border:0;border-bottom:1px solid currentColor;padding:6px 2px;font:inherit;font-size:.95rem;color:var(--ink);cursor:pointer;min-height:44px;transition:color .2s}
+.rlink:hover{color:var(--shu)}
+#revWrap{max-width:440px;margin:18px auto 0;text-align:left;animation:revin .35s ease}
+@keyframes revin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#revWrap{animation:none}}
+.rform{padding:22px 0 0;border-top:1px solid var(--line)}
+.stars{border:0;margin:0 0 10px;padding:0;display:flex;flex-direction:row-reverse;justify-content:center;gap:0}
 .stars legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .stars input{position:absolute;opacity:0;width:1px;height:1px}
-.stars label{font-size:2.4rem;line-height:1;color:#cfc6b4;cursor:pointer;padding:4px 6px;min-width:44px;min-height:44px;text-align:center;transition:color .15s}
+.stars label{font-size:1.9rem;line-height:1;color:#cfc6b4;cursor:pointer;padding:6px 7px;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;transition:color .15s}
 .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--shu)}
 .stars input:focus-visible+label{outline:2px solid var(--shu);outline-offset:2px}
-.rfield{display:block;margin-bottom:14px}
-.rfield span{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
-.rfield input,.rfield textarea{width:100%;min-width:0;background:transparent;border:1px solid var(--line);border-radius:0;padding:10px 12px;font:inherit;font-size:1rem;color:inherit}
+.rfield{display:block;margin-bottom:12px}
+.rfield span{display:block;font-size:.82rem;color:var(--mute);margin-bottom:2px}
+.rfield input,.rfield textarea{width:100%;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;font:inherit;font-size:1rem;color:inherit;resize:vertical}
 .rfield input:focus,.rfield textarea:focus{outline:0;border-color:var(--shu)}
 .rform .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-.rform .btn{display:block;margin:6px auto 0}
+.rform .btn{display:flex;margin:14px auto 0}
+.rev .form-msg{text-align:center;min-height:1.4em}
 .rev .form-msg.ok{color:#2c7a42}.rev .form-msg.err{color:var(--shu)}
-.rev .form-msg{text-align:center}
 .quote .none{color:var(--mute);padding:20px 0}

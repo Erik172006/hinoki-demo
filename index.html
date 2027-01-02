@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20270104">
+<link rel="stylesheet" href="assets/css/style.css?v=20270105">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -63,8 +63,9 @@
   <section class="sec gal" id="gallery" aria-label="Gallery"><header class="sec-head pad"><h2>Gallery</h2><p>Tap a photo to see it larger.</p></header><div class="strip" id="strip"></div></section>
 
   <section class="sec rev" id="reviews" aria-label="Reviews"><div class="rev-in"><div class="quote" id="quote" aria-live="polite"></div><div class="rdots" id="rdots"></div><p class="score" id="score"></p>
+    <div class="rbar"><button type="button" class="rlink" id="revOpen" aria-expanded="false" aria-controls="revWrap">Write a review</button></div>
+    <div id="revWrap" hidden>
     <form class="rform" id="revForm" novalidate>
-      <h3>Been to Hinoki? Tell us how it was</h3>
       <fieldset class="stars" aria-label="Your rating"><legend>Your rating</legend>
         <input type="radio" name="rating" id="st5" value="5"><label for="st5" title="5 stars">★</label>
         <input type="radio" name="rating" id="st4" value="4"><label for="st4" title="4 stars">★</label>
@@ -73,11 +74,11 @@
         <input type="radio" name="rating" id="st1" value="1"><label for="st1" title="1 star">★</label>
       </fieldset>
       <label class="rfield"><span>Your name</span><input id="rvName" maxlength="60" autocomplete="name" required></label>
-      <label class="rfield"><span>Your review</span><textarea id="rvBody" rows="4" maxlength="600" required placeholder="What did you eat, and how was the evening?"></textarea></label>
+      <label class="rfield"><span>Your review</span><textarea id="rvBody" rows="3" maxlength="600" required placeholder="What did you eat, and how was the evening?"></textarea></label>
       <input class="hp" id="rvHp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn red" type="submit">Send review</button>
+      <button class="btn dark" type="submit">Send review</button>
       <p class="form-msg" id="rvMsg" role="status"></p>
-    </form></div></section>
+    </form></div></div></section>
 
   <section class="sec reserve" id="reserve" aria-label="Reserve a table"><div class="res-in">
     <header class="sec-head light"><h2>Reserve a table</h2><p id="resNote"></p></header>

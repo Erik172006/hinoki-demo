@@ -120,7 +120,7 @@
     const tabs = [["menu", "Menu"], ["events", "Events"], ["gallery", "Gallery"], ["visit", "Visit"]].filter(([k]) => has[k] === undefined || has[k]);
     $("#tabbar").innerHTML = tabs.map(([k, l]) => `<a href="#${k}" data-s="${k}">${l}</a>`).join("") + `<a href="#reserve" data-s="reserve">Reserve</a>`;
     const secs = ["menu", "story", "events", "gallery", "reviews", "reserve", "visit"].map((k) => $("#" + k)).filter((e) => e && !e.hidden);
-    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) $$("[data-s]").forEach((a) => a.classList.toggle("on", a.dataset.s === en.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { $$("[data-s]").forEach((a) => a.classList.toggle("on", a.dataset.s === en.target.id)); if (window.__urlSpy) window.__urlSpy(en.target.id); } }), { rootMargin: "-40% 0px -55% 0px" });
     secs.forEach((s) => io.observe(s));
     const bar = $("#prog i");
     const upd = () => { const h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? Math.min(100, (scrollY / h) * 100) : 0) + "%"; };
@@ -222,6 +222,8 @@
   /* ---------------- guests write a review (shown after the owner approves it) ---------------- */
   function reviewForm() {
     const f = $("#revForm"); if (!f || f.dataset.ready) return; f.dataset.ready = "1";
+    const openBtn = $("#revOpen"), wrap = $("#revWrap");
+    openBtn.addEventListener("click", () => { const o = wrap.hidden; wrap.hidden = !o; openBtn.setAttribute("aria-expanded", String(o)); openBtn.textContent = o ? "Close" : "Write a review"; if (o) { wrap.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); setTimeout(() => $("#rvName").focus({ preventScroll: true }), 300); } });
     const m = $("#rvMsg"), say = (t, ok) => { m.className = "form-msg " + (ok ? "ok" : "err"); m.textContent = t; };
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -237,7 +239,7 @@
       try {
         await post("reviews", { site: SITE, name: name.slice(0, 60), rating: +r.value, body: body.slice(0, 600), approved: false });
         try { localStorage.setItem("hinoki_review_at", String(Date.now())); } catch (x) {}
-        say("Thank you! Your review will appear on the website after we check it.", true); f.reset();
+        say("Thank you! Your review will appear on the website after we check it.", true); f.reset(); setTimeout(() => { if (wrap.hidden) return; wrap.hidden = true; openBtn.setAttribute("aria-expanded", "false"); openBtn.textContent = "Write a review"; m.textContent = ""; }, 3500);
       } catch (err) { console.error(err); say("Sorry, that did not work. Please try again."); }
       btn.disabled = false;
     });
@@ -366,16 +368,43 @@
     const md = $('meta[name="description"]'); if (md && S.intro) md.content = S.intro;
     $("#railName").textContent = S.short_name || S.name;
     announce(); hero(); menu(); story(); events(); gallery(); reviews(); reserve(); visit(); nav();
-    // Landing on /hinoki-demo/#events (e.g. via the /events/ redirect): the content is built by script, so scroll once it exists
+    // Clean addresses: /hinoki-demo/menu/ , /events/ ... The address always matches the section on screen.
     (function () {
+      const IDS = ["menu", "story", "events", "gallery", "reviews", "reserve", "visit"];
       const MAP = { menu: "menu", food: "menu", drinks: "menu", events: "events", gallery: "gallery", photos: "gallery", reserve: "reserve", reservations: "reserve", book: "reserve", booking: "reserve", visit: "visit", contact: "visit", find: "visit", story: "story", about: "story", "about-us": "story", "our-story": "story", reviews: "reviews" };
-      const seg = location.pathname.split("/").filter(Boolean).pop() || ""; // /hinoki-demo/menu/ -> "menu"
-      const want = () => location.hash.slice(1) || MAP[seg.replace(/\.html$/, "").toLowerCase()] || "";
-      const go = () => { const id = want(); const el = id && document.getElementById(id); if (el && !el.hidden) el.scrollIntoView({ block: "start" }); };
-      if (!want()) return;
+      const parts = location.pathname.split("/").filter(Boolean);
+      const last = (parts[parts.length - 1] || "").replace(/\.html$/, "").toLowerCase();
+      const onSection = !!MAP[last];
+      const ROOT = onSection ? location.pathname.replace(/[^/]+\/?$/, "") : location.pathname.replace(/[^/]*$/, "");
+      const want = () => location.hash.slice(1) || (onSection ? MAP[last] : "");
+      const setUrl = (id, push) => { try { const u = ROOT + (id && id !== "top" ? id + "/" : ""); if (location.pathname !== u) history[push ? "pushState" : "replaceState"](null, "", u); } catch (e) {} };
+      const target = (id) => { const el = id && document.getElementById(id); return el && !el.hidden ? el : null; };
+
+      // tapping a link such as #menu: smooth scroll and show /menu/ in the address bar (no reload)
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+        const id = a.getAttribute("href").slice(1);
+        if (id === "top" || id === "") { e.preventDefault(); scrollTo({ top: 0, behavior: REDUCED ? "auto" : "smooth" }); setUrl("top", true); return; }
+        const el = IDS.includes(id) && target(id); if (!el) return;
+        e.preventDefault(); el.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); setUrl(id, true);
+      });
+
+      // while scrolling, keep the address equal to the section on screen
+      let settle = false;
+      window.__urlSpy = (id) => { if (settle && IDS.includes(id)) setUrl(id, false); };
+      addEventListener("scroll", () => { if (settle && scrollY < 120) setUrl("top", false); }, { passive: true });
+
+      const id0 = want();
+      if (!id0) { settle = true; return; }
+      try { history.scrollRestoration = "manual"; } catch (e) {}
       let moved = false; const stop = () => { moved = true; };
-      ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
-      go(); [250, 700, 1400].forEach((t) => setTimeout(() => { if (!moved) go(); }, t));
+      ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+      const go = () => { const el = target(id0); if (el && !moved) el.scrollIntoView({ block: "start" }); };
+      go();
+      // pictures and fonts arrive later and push the page down: keep the section in place until the page settles
+      const ro = "ResizeObserver" in window ? new ResizeObserver(go) : null; if (ro) ro.observe(document.body);
+      const done = () => { if (ro) ro.disconnect(); settle = true; if (!moved && IDS.includes(id0)) setUrl(id0, false); };
+      setTimeout(done, 2500);
     })();
   })();
 })();
