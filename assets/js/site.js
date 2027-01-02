@@ -226,6 +226,7 @@
         el.dataset.st = st; el.classList.toggle("is-today", st === "today"); el.classList.toggle("cut", st === "cut");
         el.querySelector(".flag").textContent = FLAG[st] || "";
         const cal = el.querySelector("[data-cal]"); if (cal) cal.hidden = st === "cut";
+        const rs = el.querySelector('.acts a[href="#reserve"]'); if (rs) rs.hidden = st === "cut";
       });
     };
     tick(); setInterval(tick, 30000);

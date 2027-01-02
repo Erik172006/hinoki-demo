@@ -457,3 +457,5 @@ input,select,textarea{max-width:100%;min-width:0}
 .ticket.cut .tk-b{padding-left:32px}
 [data-cal][hidden]{display:none!important}
 @media(max-width:560px){.ticket.cut .tk-d{transform:rotate(-4deg) translate(6px,6px)}}
+.acts a[hidden]{display:none!important}
+.ticket.cut .acts{display:none}
