@@ -190,16 +190,46 @@
   }
 
   /* ---------------- events: ticket stubs ---------------- */
+  /* a ticket is "cut" from the moment the event starts, stays on the website until midnight, then disappears on its own.
+     Start time = the first time found in the event time text ("7:00 PM", "19:00", "Two seatings, 6 PM and 8:30 PM"); no time = the day itself. */
+  function startMin(t) {
+    t = String(t || "");
+    let m = t.match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b/i);
+    if (m) { let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return h * 60 + (+m[2] || 0); }
+    m = t.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
+    return m ? +m[1] * 60 + +m[2] : 0;
+  }
+  function evState(e, now) {
+    if (!e.event_date) return "open";                                 // regular night: always on
+    const today = isoDate(now);
+    if (e.event_date > today) return "future";
+    if (e.event_date < today) return "gone";
+    return now.getHours() * 60 + now.getMinutes() >= startMin(e.event_time) ? "cut" : "today";
+  }
   function events() {
-    const today = isoDate(new Date());
-    const list = (DATA.events || []).filter((e) => !e.event_date || e.event_date >= today);
+    const now0 = new Date();
+    const list = (DATA.events || []).filter((e) => evState(e, now0) !== "gone");
     if (!list.length) { $("#events").hidden = true; return; }
     $("#tickets").innerHTML = list.map((e, i) => {
       let left;
       if (e.event_date) { const d = new Date(e.event_date + "T00:00"); left = `<b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]}</span><em>${DAYS[d.getDay()].slice(0, 3)}</em>`; }
       else left = `<b>&#8635;</b><span>Regular</span><em>night</em>`;
-      return `<article class="ticket"><div class="tk-d">${left}</div><div class="tk-b"><h3>${esc(e.title)}</h3>${e.event_time ? `<div class="tm">${esc(e.event_time)}</div>` : ""}<p>${esc(e.description)}</p><div class="acts"><a class="btn red sm" href="#reserve">Reserve</a>${e.event_date ? `<button class="btn ghost sm" type="button" data-cal="${i}">Add to calendar</button>` : ""}</div></div></article>`;
+      return `<article class="ticket" data-i="${i}" data-st=""><div class="tk-d">${left}</div><div class="tk-b"><span class="flag" aria-hidden="true"></span><h3>${esc(e.title)}</h3>${e.event_time ? `<div class="tm">${esc(e.event_time)}</div>` : ""}<p>${esc(e.description)}</p><div class="acts"><a class="btn red sm" href="#reserve">Reserve</a>${e.event_date ? `<button class="btn ghost sm" type="button" data-cal="${i}">Add to calendar</button>` : ""}</div></div></article>`;
     }).join("");
+    const FLAG = { today: "Today", cut: "Started tonight" };
+    const tick = () => {
+      const now = new Date();
+      $$("#tickets .ticket").forEach((el) => {
+        const e = list[+el.dataset.i], st = evState(e, now);
+        if (st === "gone") { el.classList.add("leaving"); setTimeout(() => { el.remove(); if (!$$("#tickets .ticket").length) $("#events").hidden = true; }, 700); return; }
+        if (el.dataset.st === st) return;
+        el.dataset.st = st; el.classList.toggle("is-today", st === "today"); el.classList.toggle("cut", st === "cut");
+        el.querySelector(".flag").textContent = FLAG[st] || "";
+        const cal = el.querySelector("[data-cal]"); if (cal) cal.hidden = st === "cut";
+      });
+    };
+    tick(); setInterval(tick, 30000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
     $("#tickets").addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-cal]"); if (!b) return; const e = list[+b.dataset.cal];
       download("hinoki-" + e.event_date + ".ics", ics(e.title + " at " + S.short_name, (e.event_time ? e.event_time + ". " : "") + e.description, e.event_date, "", S.address));
