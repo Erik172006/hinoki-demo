@@ -214,7 +214,7 @@
       let left;
       if (e.event_date) { const d = new Date(e.event_date + "T00:00"); left = `<b>${d.getDate()}</b><span>${MONTHS[d.getMonth()]}</span><em>${DAYS[d.getDay()].slice(0, 3)}</em>`; }
       else left = `<b>&#8635;</b><span>Regular</span><em>night</em>`;
-      return `<article class="ticket" data-i="${i}" data-st=""><div class="tk-d">${left}</div><div class="tk-b"><span class="flag" aria-hidden="true"></span><h3>${esc(e.title)}</h3>${e.event_time ? `<div class="tm">${esc(e.event_time)}</div>` : ""}<p>${esc(e.description)}</p><div class="acts"><a class="btn red sm" href="#reserve">Reserve</a>${e.event_date ? `<button class="btn ghost sm" type="button" data-cal="${i}">Add to calendar</button>` : ""}</div></div></article>`;
+      return `<article class="ticket" data-i="${i}" data-st=""><div class="tk-d">${left}</div><div class="tk-b"><span class="flag" aria-hidden="true"></span><h3>${esc(e.title)}</h3>${e.event_time ? `<div class="tm">${esc(e.event_time)}</div>` : ""}<p>${esc(e.description)}</p><div class="acts"><a class="btn red sm" href="#reserve">Reserve</a>${e.event_date && e.show_calendar !== false ? `<button class="btn ghost sm" type="button" data-cal="${i}">Add to calendar</button>` : ""}</div></div></article>`;
     }).join("");
     const FLAG = { today: "Today", cut: "Started tonight" };
     const tick = () => {
