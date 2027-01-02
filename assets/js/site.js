@@ -219,10 +219,35 @@
     addEventListener("keydown", (e) => { if (lb.hidden) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") open(cur - 1); if (e.key === "ArrowRight") open(cur + 1); });
   }
 
+  /* ---------------- guests write a review (shown after the owner approves it) ---------------- */
+  function reviewForm() {
+    const f = $("#revForm"); if (!f || f.dataset.ready) return; f.dataset.ready = "1";
+    const m = $("#rvMsg"), say = (t, ok) => { m.className = "form-msg " + (ok ? "ok" : "err"); m.textContent = t; };
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("#rvName").value.trim(), body = $("#rvBody").value.trim(), r = f.querySelector("input[name=rating]:checked");
+      if ($("#rvHp").value) return;                                   // a robot filled the hidden field
+      if (!r) return say("Please tap the stars to give a rating.");
+      if (name.length < 2) return say("Please write your name.");
+      if (body.length < 10) return say("Please write a few words about your visit (at least 10 characters).");
+      let last = 0; try { last = +localStorage.getItem("hinoki_review_at") || 0; } catch (x) {}
+      if (Date.now() - last < 60000) return say("Thank you! Please wait a minute before sending another review.");
+      if (!LIVE) { say("Thanks! (Demo mode: connect Supabase to save reviews.)", true); f.reset(); return; }
+      const btn = f.querySelector("button[type=submit]"); btn.disabled = true;
+      try {
+        await post("reviews", { site: SITE, name: name.slice(0, 60), rating: +r.value, body: body.slice(0, 600), approved: false });
+        try { localStorage.setItem("hinoki_review_at", String(Date.now())); } catch (x) {}
+        say("Thank you! Your review will appear on the website after we check it.", true); f.reset();
+      } catch (err) { console.error(err); say("Sorry, that did not work. Please try again."); }
+      btn.disabled = false;
+    });
+  }
+
   /* ---------------- reviews ---------------- */
   function reviews() {
     const list = (DATA.reviews || []).filter((r) => r.body);
-    if (!list.length) { $("#reviews").hidden = true; return; }
+    reviewForm();
+    if (!list.length) { $("#quote").innerHTML = `<p class="none">Be the first to write a review.</p>`; $("#rdots").innerHTML = ""; $("#score").innerHTML = ""; return; }
     const rate = (n) => "■".repeat(Math.max(0, Math.min(5, n))) + "□".repeat(5 - Math.max(0, Math.min(5, n)));
     $("#quote").innerHTML = list.map((r, i) => `<div class="q${i === 0 ? " on" : ""}"><div class="rate" aria-label="${r.rating} out of 5">${rate(+r.rating || 5)}</div><blockquote>${esc(r.body)}</blockquote><div class="by">${esc(r.name)}</div></div>`).join("");
     $("#rdots").innerHTML = list.length > 1 ? list.map((_, i) => `<button type="button" aria-label="Review ${i + 1}" aria-current="${i === 0}"></button>`).join("") : "";
@@ -343,8 +368,11 @@
     announce(); hero(); menu(); story(); events(); gallery(); reviews(); reserve(); visit(); nav();
     // Landing on /hinoki-demo/#events (e.g. via the /events/ redirect): the content is built by script, so scroll once it exists
     (function () {
-      const go = () => { const id = location.hash.slice(1); const el = id && document.getElementById(id); if (el && !el.hidden) el.scrollIntoView({ block: "start" }); };
-      if (!location.hash) return;
+      const MAP = { menu: "menu", food: "menu", drinks: "menu", events: "events", gallery: "gallery", photos: "gallery", reserve: "reserve", reservations: "reserve", book: "reserve", booking: "reserve", visit: "visit", contact: "visit", find: "visit", story: "story", about: "story", "about-us": "story", "our-story": "story", reviews: "reviews" };
+      const seg = location.pathname.split("/").filter(Boolean).pop() || ""; // /hinoki-demo/menu/ -> "menu"
+      const want = () => location.hash.slice(1) || MAP[seg.replace(/\.html$/, "").toLowerCase()] || "";
+      const go = () => { const id = want(); const el = id && document.getElementById(id); if (el && !el.hidden) el.scrollIntoView({ block: "start" }); };
+      if (!want()) return;
       let moved = false; const stop = () => { moved = true; };
       ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
       go(); [250, 700, 1400].forEach((t) => setTimeout(() => { if (!moved) go(); }, t));
