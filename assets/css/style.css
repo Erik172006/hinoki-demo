@@ -206,7 +206,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12}
 .q.on{opacity:1;pointer-events:auto;position:relative}
 .q blockquote{font-family:var(--serif);font-size:clamp(1.5rem,3.2vw,2.4rem);line-height:1.35;font-weight:500}
 .q .by{margin-top:18px;color:var(--mute)}
-.q .rate{color:var(--shu);letter-spacing:.2em;margin-bottom:12px}
+.q .rate{letter-spacing:.14em;margin-bottom:12px;font-size:1.3rem;line-height:1}
+.q .rate .on{color:var(--shu)}.q .rate .off{color:#d4cbb9}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(4px,2vw,24px)}
+.qnav{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);font-size:1.7rem;line-height:1;padding:0 0 3px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.qnav:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.qnav[hidden]{display:block;visibility:hidden}
+@media (max-width:600px){.qnav{width:38px;height:38px;font-size:1.4rem}}
 .rdots{display:flex;gap:10px;justify-content:center;margin-top:20px}
 .rdots button{width:34px;height:3px;border:0;background:var(--line);cursor:pointer;padding:0}
 .rdots button[aria-current=true]{background:var(--shu)}

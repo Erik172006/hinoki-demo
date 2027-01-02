@@ -250,7 +250,7 @@
     const list = (DATA.reviews || []).filter((r) => r.body);
     reviewForm();
     if (!list.length) { $("#quote").innerHTML = `<p class="none">Be the first to write a review.</p>`; $("#rdots").innerHTML = ""; $("#score").innerHTML = ""; return; }
-    const rate = (n) => "■".repeat(Math.max(0, Math.min(5, n))) + "□".repeat(5 - Math.max(0, Math.min(5, n)));
+    const rate = (n) => { n = Math.max(0, Math.min(5, n)); return `<span class="on">${"★".repeat(n)}</span><span class="off">${"★".repeat(5 - n)}</span>`; };
     $("#quote").innerHTML = list.map((r, i) => `<div class="q${i === 0 ? " on" : ""}"><div class="rate" aria-label="${r.rating} out of 5">${rate(+r.rating || 5)}</div><blockquote>${esc(r.body)}</blockquote><div class="by">${esc(r.name)}</div></div>`).join("");
     $("#rdots").innerHTML = list.length > 1 ? list.map((_, i) => `<button type="button" aria-label="Review ${i + 1}" aria-current="${i === 0}"></button>`).join("") : "";
     const sc = []; if (S.google_rating) sc.push(`${esc(S.google_rating)} on Google${S.google_reviews ? " (" + esc(S.google_reviews) + " reviews)" : ""}`); if (S.facebook_rating) sc.push(`${esc(S.facebook_rating)} on Facebook`);
@@ -258,6 +258,12 @@
     let cur = 0, t = 0;
     const go = (i) => { cur = (i + list.length) % list.length; $$(".q").forEach((q, k) => q.classList.toggle("on", k === cur)); $$("#rdots button").forEach((b, k) => b.setAttribute("aria-current", k === cur)); };
     const queue = () => { clearInterval(t); if (list.length > 1 && !REDUCED) t = setInterval(() => go(cur + 1), 7000); };
+    const many = list.length > 1;
+    $("#qPrev").hidden = $("#qNext").hidden = !many;
+    $("#qPrev").onclick = () => { go(cur - 1); queue(); }; $("#qNext").onclick = () => { go(cur + 1); queue(); };
+    let sx = null; const qb = $("#quote");
+    qb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    qb.addEventListener("touchend", (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { go(cur + (dx < 0 ? 1 : -1)); queue(); } });
     $("#rdots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { go($$("#rdots button").indexOf(b)); queue(); } });
     queue();
   }
