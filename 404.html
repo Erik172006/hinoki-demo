@@ -1,2 +1,5 @@
 <!doctype html><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" type="image/svg+xml" href="/hinoki-demo/assets/img/favicon.svg"><script>location.replace(location.pathname.split("/").slice(0,2).join("/")+"/")</script><p><a href="./">Back to the home page</a></p>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found</title><link rel="icon" type="image/svg+xml" href="/hinoki-demo/assets/img/favicon.svg"><script>
+(function(){var m={menu:"menu",food:"menu",drinks:"menu",events:"events",gallery:"gallery",photos:"gallery",reserve:"reserve",reservations:"reserve",book:"reserve",booking:"reserve",visit:"visit",contact:"visit",find:"visit",story:"story",about:"story","about-us":"story",reviews:"reviews"};
+var p=location.pathname.split("/").filter(Boolean),base="/"+p[0]+"/",seg=(p[1]||"").replace(/\.html$/,"").toLowerCase();
+location.replace(base+(m[seg]?"#"+m[seg]:""))})()</script><p><a href="./">Back to the home page</a></p>

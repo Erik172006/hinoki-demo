@@ -341,5 +341,13 @@
     const md = $('meta[name="description"]'); if (md && S.intro) md.content = S.intro;
     $("#railName").textContent = S.short_name || S.name;
     announce(); hero(); menu(); story(); events(); gallery(); reviews(); reserve(); visit(); nav();
+    // Landing on /hinoki-demo/#events (e.g. via the /events/ redirect): the content is built by script, so scroll once it exists
+    (function () {
+      const go = () => { const id = location.hash.slice(1); const el = id && document.getElementById(id); if (el && !el.hidden) el.scrollIntoView({ block: "start" }); };
+      if (!location.hash) return;
+      let moved = false; const stop = () => { moved = true; };
+      ["wheel", "touchstart", "keydown"].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+      go(); [250, 700, 1400].forEach((t) => setTimeout(() => { if (!moved) go(); }, t));
+    })();
   })();
 })();

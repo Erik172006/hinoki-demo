@@ -400,3 +400,4 @@ img,video,svg{max-width:100%}
 /* forms never widen their column */
 input,select,textarea{max-width:100%;min-width:0}
 .nrow input{width:100%}
+[id]{scroll-margin-top:72px}
